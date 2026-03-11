@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva - Comisión de Seguridad</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Estilos formales para los checkboxes */
+        .step-checkbox:checked + div {
+            background-color: #f0fdf4; /* green-50 */
+            border-color: #22c55e; /* green-500 */
+        }
+        .step-checkbox:checked + div .check-icon {
+            background-color: #22c55e;
+            color: white;
+            border-color: #22c55e;
+        }
+        .step-checkbox:checked + div .step-title {
+            color: #6b7280; /* gray-500 */
+        }
+        .smooth-width { transition: width 0.5s ease-in-out; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen">
+
+    <!-- Encabezado Institucional -->
+    <header class="bg-slate-800 text-white shadow-md sticky top-0 z-50">
+        <div class="max-w-2xl mx-auto px-5 py-6">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="w-12 h-12 bg-blue-600 rounded-lg flex items-center justify-center shadow-inner">
+                    <i class="fas fa-building-shield text-2xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-bold tracking-tight">Comisión Vecinal de Seguridad</h1>
+                    <p class="text-slate-300 text-sm">Guía interactiva paso a paso</p>
+                </div>
+            </div>
+
+            <!-- Barra de Progreso -->
+            <div class="bg-slate-700 p-4 rounded-xl border border-slate-600">
+                <div class="flex justify-between text-sm font-medium text-slate-200 mb-2">
+                    <span>Progreso del trámite</span>
+                    <span id="progress-text">0 / 12 Pasos completados</span>
+                </div>
+                <div class="w-full bg-slate-800 rounded-full h-2.5 shadow-inner overflow-hidden">
+                    <div id="progress-bar" class="bg-blue-500 h-2.5 rounded-full smooth-width" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-4 py-8 pb-24" id="guide-container">
+        <!-- El contenido se genera con JavaScript -->
+    </main>
+
+    <!-- Botón Flotante para Reiniciar -->
+    <button onclick="resetProgress()" class="fixed bottom-6 right-6 bg-white hover:bg-slate-50 text-slate-600 border border-slate-300 px-4 py-3 rounded-full shadow-lg flex items-center gap-2 transition active:scale-95 text-sm font-medium">
+        <i class="fas fa-redo-alt"></i> Reiniciar Guía
+    </button>
+
+    <script>
+        // --- BASE DE DATOS DEL PROCEDIMIENTO ---
+        const procedureData = [
+            {
+                phase: 1,
+                title: "Información y Evaluación",
+                description: "Pasos preliminares para conocer el estado y normativas de su barrio.",
+                icon: "fa-info-circle",
+                steps: [
+                    {
+                        id: "p1",
+                        title: "Verificar comisiones existentes",
+                        desc: "Comuníquese con las autoridades del Foro Municipal de Seguridad para consultar si ya existe una comisión funcionando en su zona. Si ya hay una, se recomienda sumarse a la misma.",
+                        action: { type: "email", link: "mailto:forodeseguridadtandil@gmail.com", text: "Enviar consulta por correo" }
+                    },
+                    {
+                        id: "p2",
+                        title: "Lectura del marco normativo",
+                        desc: "En caso de requerir formar una nueva comisión, es fundamental comprender las normativas vigentes. Lea detenidamente el reglamento y la ley provincial. Ante cualquier duda, consulte a las autoridades del Foro.",
+                        links: [
+                            { url: "https://drive.google.com/file/d/1s6deTh92vyJCXlRELo8DtJpkiEL1S8ZA/view?usp=sharing", text: "Reglamento del Foro" },
+                            { url: "https://www.mseg.gba.gov.ar/areas/marconormativo/Leyes%20provinciales/ley12.154_seguridad_publica.pdf", text: "Ley Provincial de Seguridad" }
+                        ]
+                    }
+                ]
+            },
+            {
+                phase: 2,
+                title: "Convocatoria y Definiciones",
+                description: "Organización inicial con los vecinos del barrio.",
+                icon: "fa-users",
+                steps: [
+                    {
+                        id: "p3",
+                        title: "Reunión vecinal informativa",
+                        desc: "Reúna a un grupo de vecinos para informarles sobre el propósito de la Comisión de Seguridad, sus beneficios y responsabilidades."
+                    },
+                    {
+                        id: "p4",
+                        title: "Delimitación geográfica",
+                        desc: "Establezca y delimite claramente las calles y límites geográficos que comprenderá la zona de su barrio."
+                    },
+                    {
+                        id: "p5",
+                        title: "Asignación de nombre",
+                        desc: "Defina un nombre institucional asociado a un lugar de referencia geográfico o histórico (Por ej.: 'Vecinos del Barrio Centinela')."
+                    }
+                ]
+            },
+            {
+                phase: 3,
+                title: "Documentación y Avales",
+                description: "Preparación de los documentos legales y recolección de firmas.",
+                icon: "fa-file-signature",
+                steps: [
+                    {
+                        id: "p6",
+                        title: "Completar documentación oficial",
+                        desc: "Descargue y complete los documentos requeridos con los datos correspondientes a la nueva comisión.",
+                        links: [
+                            { url: "https://docs.google.com/document/d/1Gw5BIkGoeAh5m-2QFCUZE19so8FE5A25/edit?usp=sharing&ouid=100359030958312481528&rtpof=true&sd=true", text: "1. Formulario de Registro" },
+                            { url: "https://docs.google.com/document/d/1MZ7IX1GQM6SwLgD45YP82l07xEd4-Tip/edit?usp=sharing&ouid=100359030958312481528&rtpof=true&sd=true", text: "2. Modelo de Estatuto" },
+                            { url: "https://docs.google.com/document/d/1wgn_-fJN8nvkCbW0x8qoSRuXZEeoWQJr/edit?usp=sharing&ouid=100359030958312481528&rtpof=true&sd=true", text: "3. Acta Constitutiva" }
+                        ]
+                    },
+                    {
+                        id: "p7",
+                        title: "Conformación de autoridades",
+                        desc: "Arme una lista de personas para ocupar los cargos y comuníquelo a los vecinos. Si surgen interesados en armar otra lista, deberán celebrarse elecciones vecinales (contacte al Foro para asistencia)."
+                    },
+                    {
+                        id: "p8",
+                        title: "Recolección de firmas",
+                        desc: "Reúna un <strong>mínimo de 30 firmas</strong> de domicilios que se encuentren dentro de la zona delimitada (una firma por domicilio). Esto es obligatorio para validar la lista."
+                    },
+                    {
+                        id: "p9",
+                        title: "Resolución electoral (Solo si aplica)",
+                        desc: "Si se presentó más de una lista, complete el proceso electoral. Si existe una lista de consenso única, marque este paso como completado."
+                    }
+                ]
+            },
+            {
+                phase: 4,
+                title: "Presentación Oficial",
+                description: "Entrega de la documentación a las autoridades correspondientes.",
+                icon: "fa-folder-open",
+                steps: [
+                    {
+                        id: "p10",
+                        title: "Entrega de documentación",
+                        desc: "Presente la documentación en formato <strong>papel</strong> en la Secretaría de Protección Ciudadana (Belgrano 920) y en formato <strong>digital</strong> vía correo electrónico al Foro Municipal, adjuntando: Formulario, Estatuto, Acta y fotocopias de DNI de los miembros."
+                    },
+                    {
+                        id: "p11",
+                        title: "Confirmación de inscripción",
+                        desc: "Solicite a las autoridades municipales la confirmación oral o escrita de la inscripción exitosa al Registro de Comisiones Vecinales."
+                    }
+                ]
+            },
+            {
+                phase: 5,
+                title: "Participación",
+                description: "Integración formal al Foro Municipal de Seguridad.",
+                icon: "fa-handshake",
+                steps: [
+                    {
+                        id: "p12",
+                        title: "Asistencia al Foro Municipal",
+                        desc: "Al estar inscriptos, ya pueden participar con <strong>voz y voto</strong> en las reuniones del Foro Municipal de Seguridad (se reúnen los primeros miércoles de cada mes). Verifique lugar y horario vía correo electrónico."
+                    }
+                ]
+            }
+        ];
+
+        // --- ESTADO DE LA GUÍA ---
+        let progressData = JSON.parse(localStorage.getItem('comision-vecinal-progress')) || {};
+        const totalSteps = procedureData.reduce((sum, phase) => sum + phase.steps.length, 0);
+
+        // --- RENDERIZADO ---
+        function renderGuide() {
+            const container = document.getElementById('guide-container');
+            container.innerHTML = '';
+            
+            let completedStepsCount = 0;
+
+            // Calcular progreso
+            procedureData.forEach(phaseBlock => {
+                phaseBlock.steps.forEach(step => {
+                    if (progressData[step.id]) {
+                        completedStepsCount++;
+                    }
+                });
+            });
+
+            // Actualizar Interfaz Principal
+            document.getElementById('progress-text').innerText = `${completedStepsCount} de ${totalSteps} Pasos completados`;
+            const percentage = (completedStepsCount / totalSteps) * 100;
+            document.getElementById('progress-bar').style.width = `${percentage}%`;
+
+            // Mensaje de éxito final
+            if (completedStepsCount === totalSteps && !progressData.completedAlertShown) {
+                setTimeout(() => {
+                    alert("Trámite Finalizado.\n\nHa completado todos los pasos necesarios para la conformación de la Comisión Vecinal. Su barrio ya se encuentra en condiciones de participar formalmente.");
+                }, 300);
+                progressData.completedAlertShown = true;
+                saveProgress();
+            }
+
+            // Dibujar fases y pasos
+            procedureData.forEach((phaseBlock) => {
+                const phaseCard = document.createElement('div');
+                phaseCard.className = `fade-in mb-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden`;
+                
+                // Cabecera de la Fase
+                let headerHTML = `
+                    <div class="bg-slate-50 border-b border-slate-200 p-5 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center text-xl shrink-0">
+                            <i class="fas ${phaseBlock.icon}"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">Fase ${phaseBlock.phase}: ${phaseBlock.title}</h2>
+                            <p class="text-sm text-slate-500 mt-1">${phaseBlock.description}</p>
+                        </div>
+                    </div>
+                `;
+
+                // Contenedor de pasos
+                let stepsHTML = `<div class="p-2 md:p-4 space-y-2">`;
+
+                phaseBlock.steps.forEach(step => {
+                    const isChecked = progressData[step.id] ? 'checked' : '';
+                    
+                    // Botones de acción
+                    let actionButtons = '';
+                    if (step.action) {
+                        actionButtons += `<a href="${step.action.link}" class="mt-4 inline-flex items-center gap-2 bg-blue-50 text-blue-700 border border-blue-200 text-sm font-medium px-4 py-2 rounded-lg hover:bg-blue-100 transition"><i class="fas fa-envelope"></i> ${step.action.text}</a>`;
+                    }
+                    if (step.links) {
+                        actionButtons += `<div class="mt-4 flex flex-col sm:flex-row gap-2">`;
+                        step.links.forEach(link => {
+                            actionButtons += `<a href="${link.url}" target="_blank" class="inline-flex items-center gap-2 bg-white text-slate-700 border border-slate-300 shadow-sm text-sm font-medium px-4 py-2 rounded-lg hover:bg-slate-50 transition"><i class="fas fa-external-link-alt text-slate-400"></i> ${link.text}</a>`;
+                        });
+                        actionButtons += `</div>`;
+                    }
+
+                    stepsHTML += `
+                        <label class="relative block cursor-pointer group">
+                            <input type="checkbox" class="step-checkbox sr-only" onchange="toggleStep('${step.id}')" ${isChecked}>
+                            <div class="p-4 rounded-xl border border-transparent transition-all duration-200 hover:bg-slate-50 flex gap-4">
+                                <div class="mt-0.5 shrink-0">
+                                    <div class="w-6 h-6 rounded border-2 border-slate-300 flex items-center justify-center check-icon transition-colors bg-white">
+                                        <i class="fas fa-check text-xs opacity-0 ${progressData[step.id] ? 'opacity-100' : ''}"></i>
+                                    </div>
+                                </div>
+                                <div class="flex-1">
+                                    <h3 class="font-semibold text-slate-800 text-base step-title transition-colors leading-tight">${step.title}</h3>
+                                    <p class="text-sm text-slate-600 mt-2 leading-relaxed">${step.desc}</p>
+                                    ${actionButtons}
+                                </div>
+                            </div>
+                        </label>
+                    `;
+                });
+
+                stepsHTML += `</div>`;
+                phaseCard.innerHTML = headerHTML + stepsHTML;
+                container.appendChild(phaseCard);
+            });
+
+            // Tarjeta de información adicional
+            container.innerHTML += `
+                <div class="mt-8 bg-blue-50 p-5 rounded-xl border border-blue-100 flex gap-4 items-start">
+                    <i class="fas fa-info-circle text-blue-500 text-xl mt-0.5 shrink-0"></i>
+                    <div>
+                        <h4 class="font-bold text-blue-900 mb-1">Nota sobre participación</h4>
+                        <p class="text-sm text-blue-800 leading-relaxed">Tanto usted como sus vecinos pueden participar de las reuniones del Foro sin estar inscriptos. Sin embargo, no tendrán derecho a voto y las comisiones oficialmente registradas tendrán prioridad para exponer las problemáticas de su barrio.</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- LÓGICA DE INTERACCIÓN ---
+        function toggleStep(id) {
+            if (progressData[id]) {
+                delete progressData[id];
+                progressData.completedAlertShown = false; 
+            } else {
+                progressData[id] = true;
+            }
+            saveProgress();
+            renderGuide();
+        }
+
+        function saveProgress() {
+            localStorage.setItem('comision-vecinal-progress', JSON.stringify(progressData));
+        }
+
+        function resetProgress() {
+            if(confirm("¿Confirma que desea reiniciar el progreso de la guía? Se perderán las casillas marcadas.")){
+                progressData = {};
+                saveProgress();
+                renderGuide();
+            }
+        }
+
+        // Iniciar
+        renderGuide();
+    </script>
+</body>
+</html>
